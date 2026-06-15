@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Prueba de HTML con Firebase</title>
+</head>
+<body>
+
+    <h1>Registros de usuarios</h1>
+
+    <input type="text" id="username" placeholder="Ingrese un nombre de usuario">
+
+    <button onclick="guardar()">Guardar</button>
+
+    <button onclick="mostrar()">Mostrar Registros</button>
+
+    <hr>
+
+    <div id="Resultados"></div>
+
+    <script type="module">
+
+        import { initializeApp }
+        from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            getDocs
+        }
+        from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "TU_API_KEY",
+            authDomain: "pruebatssac-28085.firebaseapp.com",
+            projectId: "pruebatssac-28085",
+            storageBucket: "pruebatssac-28085.firebasestorage.app",
+            messagingSenderId: "148775424276",
+            appId: "1:148775424276:web:364afb72e1b01624c97201"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.guardar = async function () {
+
+            const username =
+                document.getElementById("username").value;
+
+            if (username.trim() === "") {
+                alert("Ingrese un nombre de usuario");
+                return;
+            }
+
+            try {
+
+                await addDoc(
+                    collection(db, "usuarios"),
+                    { username: username }
+                );
+
+                alert("Guardado con éxito");
+
+                document.getElementById("username").value = "";
+
+            } catch (error) {
+
+                console.error(error);
+
+                alert("Error al guardar registro");
+            }
+        };
+
+        window.mostrar = async function () {
+
+            try {
+
+                const consulta =
+                    await getDocs(collection(db, "usuarios"));
+
+                let salida = "";
+
+                consulta.forEach((doc) => {
+
+                    salida += doc.data().username + "<br>";
+
+                });
+
+                document.getElementById("Resultados").innerHTML =
+                    salida;
+
+            } catch (error) {
+
+                console.error(error);
+
+                alert("Error al mostrar registros");
+            }
+        };
+
+    </script>
+
+</body>
+</html>
